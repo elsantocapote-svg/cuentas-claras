@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuentas Claras</title>
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --red: #D85A30;
+    --red-light: #FAECE7;
+    --gray-50: #F7F7F5;
+    --gray-100: #EEEDE9;
+    --gray-200: #D5D4CF;
+    --gray-400: #9C9A94;
+    --gray-600: #5F5E5A;
+    --gray-900: #1C1C1A;
+    --white: #FFFFFF;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--gray-50); color: var(--gray-900); min-height: 100vh; }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* LOADING */
+  #screen-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--white); }
+  .loading-logo { width: 56px; height: 56px; background: var(--green); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .loading-logo svg { width: 28px; height: 28px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .loading-title { font-size: 22px; font-weight: 600; color: var(--gray-900); margin-bottom: 6px; }
+  .loading-sub { font-size: 14px; color: var(--gray-400); }
+  .spinner { width: 24px; height: 24px; border: 2px solid var(--gray-100); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; margin-top: 32px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* WELCOME */
+  #screen-welcome { background: var(--white); display: flex; flex-direction: column; }
+  .welcome-hero { background: var(--green); padding: 60px 32px 40px; text-align: center; }
+  .welcome-icon { width: 64px; height: 64px; background: rgba(255,255,255,0.2); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+  .welcome-icon svg { width: 32px; height: 32px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .welcome-h { font-size: 28px; font-weight: 700; color: white; margin-bottom: 8px; }
+  .welcome-p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+  .welcome-body { padding: 32px 24px; flex: 1; }
+  .welcome-features { margin-bottom: 32px; }
+  .feature-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+  .feature-item:last-child { border-bottom: none; }
+  .feature-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .feature-text { font-size: 14px; color: var(--gray-600); }
+  .inp { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-md); font-size: 15px; color: var(--gray-900); background: var(--white); outline: none; transition: border-color .2s; font-family: inherit; }
+  .inp:focus { border-color: var(--green); }
+  .inp-label { font-size: 13px; font-weight: 500; color: var(--gray-600); margin-bottom: 6px; display: block; }
+  .btn { width: 100%; padding: 14px; border-radius: var(--radius-md); font-size: 15px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: opacity .15s, transform .1s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--green); color: white; }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-ghost { background: transparent; color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+  .btn-ghost:hover { border-color: var(--gray-400); }
+  .btn-danger { background: var(--red-light); color: var(--red); border: none; }
+  .form-gap { margin-top: 12px; }
+
+  /* HOME */
+  #screen-home { background: var(--gray-50); }
+  .home-header { background: var(--white); padding: 16px 20px 12px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .home-logo { display: flex; align-items: center; gap: 8px; }
+  .home-logo-icon { width: 32px; height: 32px; background: var(--green); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .home-logo-icon svg { width: 16px; height: 16px; fill: none; stroke: white; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .home-logo-text { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+  .home-username { font-size: 13px; color: var(--gray-400); }
+  .home-body { padding: 20px; }
+  .section-title { font-size: 11px; font-weight: 600; color: var(--gray-400); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+  .group-card { background: var(--white); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; transition: transform .15s; border: 1.5px solid transparent; }
+  .group-card:active { transform: scale(0.98); }
+  .group-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .group-card-name { font-size: 16px; font-weight: 600; color: var(--gray-900); }
+  .group-card-members { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .group-balance { font-size: 18px; font-weight: 700; }
+  .group-balance.pos { color: var(--green); }
+  .group-balance.neg { color: var(--red); }
+  .group-balance.zero { color: var(--gray-400); }
+  .group-balance-label { font-size: 11px; color: var(--gray-400); }
+  .group-card-footer { display: flex; align-items: center; gap: 6px; }
+  .avatar-stack { display: flex; }
+  .av { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; border: 2px solid var(--white); margin-left: -6px; }
+  .av:first-child { margin-left: 0; }
+  .av-colors { background: #9FE1CB; color: #085041; }
+  .av-colors-2 { background: #CECBF6; color: #3C3489; }
+  .av-colors-3 { background: #F5C4B3; color: #712B13; }
+  .av-colors-4 { background: #B5D4F4; color: #0C447C; }
+  .av-colors-5 { background: #FAC775; color: #633806; }
+  .empty-state { text-align: center; padding: 48px 24px; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-title { font-size: 18px; font-weight: 600; color: var(--gray-900); margin-bottom: 8px; }
+  .empty-sub { font-size: 14px; color: var(--gray-400); line-height: 1.5; }
+  .fab { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: white; border: none; font-size: 26px; cursor: pointer; box-shadow: 0 4px 16px rgba(29,158,117,0.4); display: flex; align-items: center; justify-content: center; transition: transform .15s; z-index: 20; }
+  .fab:active { transform: scale(0.92); }
+
+  /* GROUP */
+  #screen-group { background: var(--gray-50); }
+  .group-header { background: var(--green); padding: 16px 20px 20px; }
+  .group-header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .back-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); border: none; color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .group-header-name { font-size: 20px; font-weight: 700; color: white; flex: 1; }
+  .group-header-opts { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); border: none; color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .group-hero-balance { text-align: center; }
+  .group-hero-lbl { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+  .group-hero-num { font-size: 36px; font-weight: 700; color: white; }
+  .group-hero-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+  .group-tabs { display: flex; background: var(--white); border-bottom: 1px solid var(--gray-100); position: sticky; top: 0; z-index: 10; }
+  .gtab { flex: 1; padding: 13px 8px; font-size: 13px; font-weight: 500; color: var(--gray-400); border: none; background: transparent; cursor: pointer; border-bottom: 2px solid transparent; font-family: inherit; transition: color .2s; }
+  .gtab.active { color: var(--green); border-bottom-color: var(--green); }
+  .gtab-content { display: none; padding: 16px 16px 100px; }
+  .gtab-content.active { display: block; }
+  .card { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+  .card-header { padding: 14px 16px; border-bottom: 1px solid var(--gray-100); font-size: 13px; font-weight: 600; color: var(--gray-600); }
+  .person-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--gray-100); }
+  .person-row:last-child { border-bottom: none; }
+  .person-left { display: flex; align-items: center; gap: 10px; }
+  .person-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .person-name { font-size: 14px; font-weight: 500; color: var(--gray-900); }
+  .person-role { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+  .person-balance { font-size: 15px; font-weight: 700; }
+  .person-balance.pos { color: var(--green); }
+  .person-balance.neg { color: var(--red); }
+  .person-balance.zero { color: var(--gray-400); }
+  .exp-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--gray-100); cursor: pointer; transition: background .15s; }
+  .exp-row:last-child { border-bottom: none; }
+  .exp-row:active { background: var(--gray-50); }
+  .exp-emoji { width: 40px; height: 40px; border-radius: 10px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .exp-info { flex: 1; min-width: 0; }
+  .exp-name { font-size: 14px; font-weight: 500; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .exp-meta { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .exp-right { text-align: right; flex-shrink: 0; }
+  .exp-total { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+  .exp-share { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .exp-share.owe { color: var(--red); }
+  .exp-share.lent { color: var(--green); }
+
+  /* MODALS */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: flex-end; justify-content: center; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: var(--white); border-radius: var(--radius-xl) var(--radius-xl) 0 0; width: 100%; max-width: 480px; padding: 8px 0 0; max-height: 92vh; overflow-y: auto; }
+  .modal-handle { width: 36px; height: 4px; background: var(--gray-200); border-radius: 2px; margin: 8px auto 16px; }
+  .modal-title { font-size: 18px; font-weight: 700; color: var(--gray-900); padding: 0 20px 16px; border-bottom: 1px solid var(--gray-100); }
+  .modal-body { padding: 20px; }
+  .modal-footer { padding: 0 20px 32px; }
+  .field { margin-bottom: 16px; }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--gray-200); background: transparent; color: var(--gray-600); font-family: inherit; transition: all .15s; }
+  .pill.selected { background: var(--green-light); color: var(--green-dark); border-color: var(--green); }
+  .emoji-pick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .emoji-btn { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); border: 1.5px solid var(--gray-100); background: var(--gray-50); font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .emoji-btn.selected { border-color: var(--green); background: var(--green-light); }
+  .share-box { background: var(--gray-50); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; }
+  .share-link { font-size: 13px; color: var(--green-dark); font-family: monospace; word-break: break-all; margin-bottom: 10px; }
+  .share-actions { display: flex; gap: 8px; }
+  .share-btn { flex: 1; padding: 9px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--gray-200); background: var(--white); color: var(--gray-600); font-family: inherit; }
+
+  /* JOIN */
+  #screen-join { background: var(--white); min-height: 100vh; display: flex; flex-direction: column; }
+  .join-hero { background: var(--green); padding: 48px 28px 36px; text-align: center; }
+  .join-body { padding: 28px 24px; flex: 1; }
+  .join-group-name { font-size: 22px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+  .join-group-sub { font-size: 14px; color: var(--gray-400); margin-bottom: 28px; }
+
+  /* NOTIF */
+  .notif-bar { background: var(--green-light); border-radius: var(--radius-md); padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; cursor: pointer; }
+  .notif-bar-text { flex: 1; font-size: 13px; color: var(--green-dark); }
+  .notif-bar-btn { font-size: 12px; font-weight: 600; color: var(--green); white-space: nowrap; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: var(--gray-900); color: white; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap; z-index: 200; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .toast.show { opacity: 1; }
+
+  /* DETAIL MODAL */
+  .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 14px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--gray-400); }
+  .detail-val { color: var(--gray-900); font-weight: 500; }
+  .split-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+  .split-item:last-child { border-bottom: none; }
+
+  @media (min-width: 480px) {
+    .modal { border-radius: var(--radius-xl); margin-bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="screen active" id="screen-loading">
+  <div class="loading-logo">
+    <svg viewBox="0 0 24 24"><path d="M9 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+  </div>
+  <div class="loading-title">Cuentas Claras</div>
+  <div class="loading-sub">Iniciando…</div>
+  <div class="spinner"></div>
+</div>
+
+<!-- WELCOME / NOMBRE -->
+<div class="screen" id="screen-welcome">
+  <div class="welcome-hero">
+    <div class="welcome-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+    </div>
+    <div class="welcome-h">Cuentas Claras</div>
+    <div class="welcome-p">Gastos compartidos sin líos.<br>Sin registro, sin contraseñas.</div>
+  </div>
+  <div class="welcome-body">
+    <div class="welcome-features">
+      <div class="feature-item"><div class="feature-dot"></div><span class="feature-text">Creá grupos y compartí el link</span></div>
+      <div class="feature-item"><div class="feature-dot"></div><span class="feature-text">Cargá gastos y dividílos al instante</span></div>
+      <div class="feature-item"><div class="feature-dot"></div><span class="feature-text">Balances en tiempo real entre todos</span></div>
+      <div class="feature-item"><div class="feature-dot"></div><span class="feature-text">Recordatorios diarios de deudas</span></div>
+    </div>
+    <div class="field">
+      <label class="inp-label">¿Cómo te llamás?</label>
+      <input class="inp" type="text" id="inp-myname" placeholder="Tu nombre" maxlength="30">
+    </div>
+    <button class="btn btn-primary" onclick="saveMyName()">Empezar</button>
+  </div>
+</div>
+
+<!-- JOIN GROUP -->
+<div class="screen" id="screen-join">
+  <div class="join-hero">
+    <div class="welcome-icon">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="welcome-h" style="font-size:22px">Te invitaron a un grupo</div>
+  </div>
+  <div class="join-body">
+    <div class="join-group-name" id="join-group-name">Cargando…</div>
+    <div class="join-group-sub" id="join-group-sub"></div>
+    <div class="field">
+      <label class="inp-label">¿Cómo te llamás?</label>
+      <input class="inp" type="text" id="inp-joinname" placeholder="Tu nombre" maxlength="30">
+    </div>
+    <button class="btn btn-primary form-gap" onclick="joinGroup()">Unirme al grupo</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="screen-home">
+  <div class="home-header">
+    <div class="home-logo">
+      <div class="home-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+      </div>
+      <span class="home-logo-text">Cuentas Claras</span>
+    </div>
+    <span class="home-username" id="home-username"></span>
+  </div>
+  <div class="home-body">
+    <div id="notif-home-bar" class="notif-bar" onclick="requestNotifications()" style="display:none">
+      <span style="font-size:18px">🔔</span>
+      <span class="notif-bar-text">Activá recordatorios diarios de deudas</span>
+      <span class="notif-bar-btn">Activar</span>
+    </div>
+    <div class="section-title">Mis grupos</div>
+    <div id="groups-list"></div>
+  </div>
+  <button class="fab" onclick="openModal('modal-new-group')" title="Nuevo grupo">+</button>
+</div>
+
+<!-- GROUP DETAIL -->
+<div class="screen" id="screen-group">
+  <div class="group-header">
+    <div class="group-header-top">
+      <button class="back-btn" onclick="goHome()">‹</button>
+      <span class="group-header-name" id="gh-name"></span>
+      <button class="group-header-opts" onclick="openShareModal()">⋯</button>
+    </div>
+    <div class="group-hero-balance">
+      <div class="group-hero-lbl">Tu balance en este grupo</div>
+      <div class="group-hero-num" id="gh-balance">$0</div>
+      <div class="group-hero-sub" id="gh-balance-sub"></div>
+    </div>
+  </div>
+  <div class="group-tabs">
+    <button class="gtab active" onclick="showGTab('tab-balances',this)">Balances</button>
+    <button class="gtab" onclick="showGTab('tab-gastos',this)">Gastos</button>
+    <button class="gtab" onclick="showGTab('tab-pagos',this)">Pagos</button>
+  </div>
+  <div id="tab-balances" class="gtab-content active">
+    <div class="card" id="balances-list"></div>
+  </div>
+  <div id="tab-gastos" class="gtab-content">
+    <div class="card" id="gastos-list"></div>
+  </div>
+  <div id="tab-pagos" class="gtab-content">
+    <div class="card" id="pagos-list"></div>
+  </div>
+  <button class="fab" onclick="openAddMenu()" title="Agregar">+</button>
+</div>
+
+<!-- MODAL: NUEVO GRUPO -->
+<div class="modal-overlay" id="modal-new-group">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo grupo</div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="inp-label">Nombre del grupo</label>
+        <input class="inp" type="text" id="ng-name" placeholder="ej: Asado mayo, Viaje Colonia…" maxlength="40">
+      </div>
+      <div class="field">
+        <label class="inp-label">Ícono</label>
+        <div class="emoji-pick" id="emoji-pick">
+          <button class="emoji-btn selected" data-emoji="🍖" onclick="selectEmoji(this)">🍖</button>
+          <button class="emoji-btn" data-emoji="🏖️" onclick="selectEmoji(this)">🏖️</button>
+          <button class="emoji-btn" data-emoji="🏠" onclick="selectEmoji(this)">🏠</button>
+          <button class="emoji-btn" data-emoji="🚗" onclick="selectEmoji(this)">🚗</button>
+          <button class="emoji-btn" data-emoji="🎉" onclick="selectEmoji(this)">🎉</button>
+          <button class="emoji-btn" data-emoji="⚽" onclick="selectEmoji(this)">⚽</button>
+          <button class="emoji-btn" data-emoji="🍕" onclick="selectEmoji(this)">🍕</button>
+          <button class="emoji-btn" data-emoji="🏕️" onclick="selectEmoji(this)">🏕️</button>
+          <button class="emoji-btn" data-emoji="✈️" onclick="selectEmoji(this)">✈️</button>
+          <button class="emoji-btn" data-emoji="🎮" onclick="selectEmoji(this)">🎮</button>
+          <button class="emoji-btn" data-emoji="🐾" onclick="selectEmoji(this)">🐾</button>
+          <button class="emoji-btn" data-emoji="💼" onclick="selectEmoji(this)">💼</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="createGroup()">Crear grupo</button>
+      <button class="btn btn-ghost form-gap" onclick="closeModal('modal-new-group')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD MENU -->
+<div class="modal-overlay" id="modal-add-menu">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Agregar</div>
+    <div class="modal-body">
+      <button class="btn btn-primary" onclick="closeModal('modal-add-menu');openModal('modal-add-gasto')">💸 Nuevo gasto</button>
+      <button class="btn btn-ghost form-gap" onclick="closeModal('modal-add-menu');openModal('modal-add-pago')">✅ Registrar pago</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-menu')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AGREGAR GASTO -->
+<div class="modal-overlay" id="modal-add-gasto">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="gasto-modal-title">Nuevo gasto</div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="inp-label">Descripción</label>
+        <input class="inp" type="text" id="g-desc" placeholder="ej: pizza, nafta, supermercado…" maxlength="50">
+      </div>
+      <div class="field">
+        <label class="inp-label">Monto ($)</label>
+        <input class="inp" type="number" id="g-monto" placeholder="0" min="0" step="any">
+      </div>
+      <div class="field">
+        <label class="inp-label">Ícono</label>
+        <div class="emoji-pick" id="gasto-emoji-pick">
+          <button class="emoji-btn selected" data-emoji="🍕" onclick="selectGastoEmoji(this)">🍕</button>
+          <button class="emoji-btn" data-emoji="🥩" onclick="selectGastoEmoji(this)">🥩</button>
+          <button class="emoji-btn" data-emoji="🍺" onclick="selectGastoEmoji(this)">🍺</button>
+          <button class="emoji-btn" data-emoji="⛽" onclick="selectGastoEmoji(this)">⛽</button>
+          <button class="emoji-btn" data-emoji="🛒" onclick="selectGastoEmoji(this)">🛒</button>
+          <button class="emoji-btn" data-emoji="🎟️" onclick="selectGastoEmoji(this)">🎟️</button>
+          <button class="emoji-btn" data-emoji="🏨" onclick="selectGastoEmoji(this)">🏨</button>
+          <button class="emoji-btn" data-emoji="🚕" onclick="selectGastoEmoji(this)">🚕</button>
+          <button class="emoji-btn" data-emoji="💊" onclick="selectGastoEmoji(this)">💊</button>
+          <button class="emoji-btn" data-emoji="📦" onclick="selectGastoEmoji(this)">📦</button>
+          <button class="emoji-btn" data-emoji="🎮" onclick="selectGastoEmoji(this)">🎮</button>
+          <button class="emoji-btn" data-emoji="🎵" onclick="selectGastoEmoji(this)">🎵</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="inp-label">¿Quién pagó?</label>
+        <div class="pill-group" id="g-pago-quien"></div>
+      </div>
+      <div class="field">
+        <label class="inp-label">Dividir entre</label>
+        <div class="pill-group" id="g-dividir-entre"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveGasto()">Guardar gasto</button>
+      <button class="btn btn-ghost form-gap" onclick="cancelGasto()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR PAGO -->
+<div class="modal-overlay" id="modal-add-pago">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Registrar pago</div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="inp-label">¿Quién pagó?</label>
+        <div class="pill-group" id="p-de"></div>
+      </div>
+      <div class="field">
+        <label class="inp-label">¿A quién le pagó?</label>
+        <div class="pill-group" id="p-para"></div>
+      </div>
+      <div class="field">
+        <label class="inp-label">Monto ($)</label>
+        <input class="inp" type="number" id="p-monto" placeholder="0" min="0" step="any">
+      </div>
+      <div class="field">
+        <label class="inp-label">Nota (opcional)</label>
+        <input class="inp" type="text" id="p-nota" placeholder="ej: transferencia 9 jun" maxlength="60">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="savePago()">Registrar pago</button>
+      <button class="btn btn-ghost form-gap" onclick="closeModal('modal-add-pago')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETALLE GASTO -->
+<div class="modal-overlay" id="modal-gasto-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="gd-title"></div>
+    <div class="modal-body">
+      <div id="gd-rows"></div>
+      <div style="margin-top:16px">
+        <label class="inp-label">División</label>
+        <div id="gd-split"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="gd-edit-btn" onclick="editGasto()">Editar gasto</button>
+      <button class="btn btn-danger form-gap" onclick="deleteGasto()">Eliminar gasto</button>
+      <button class="btn btn-ghost form-gap" onclick="closeModal('modal-gasto-detail')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SHARE -->
+<div class="modal-overlay" id="modal-share">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Compartir grupo</div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--gray-400);margin-bottom:16px">Cualquier persona con este link puede unirse al grupo.</p>
+      <div class="share-box">
+        <div class="share-link" id="share-link-text"></div>
+        <div class="share-actions">
+          <button class="share-btn" onclick="copyLink()">📋 Copiar</button>
+          <button class="share-btn" onclick="shareWA()">💬 WhatsApp</button>
+        </div>
+      </div>
+      <div style="margin-top:8px">
+        <label class="inp-label">Miembros actuales</label>
+        <div id="share-members"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-share')">Cerrar</button>
+      <button class="btn btn-danger form-gap" onclick="leaveGroup()">Salir del grupo</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, addDoc, collection, onSnapshot, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAqTkkMewKeGNnD9t1vKD-0woOWCWAxKMk",
+  authDomain: "cuentas-claras-a4c6c.firebaseapp.com",
+  projectId: "cuentas-claras-a4c6c",
+  storageBucket: "cuentas-claras-a4c6c.firebasestorage.app",
+  messagingSenderId: "490924887310",
+  appId: "1:490924887310:web:099bdc3b8086e485d49b5f"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// STATE
+let myName = localStorage.getItem('cc_name') || '';
+let myId = localStorage.getItem('cc_id') || '';
+let myGroups = JSON.parse(localStorage.getItem('cc_groups') || '[]');
+let currentGroupId = null;
+let currentGroupData = null;
+let currentGroupMembers = [];
+let currentGastos = [];
+let currentPagos = [];
+let selectedGroupEmoji = '🍖';
+let selectedGastoEmoji = '🍕';
+let editingGastoId = null;
+let viewingGastoId = null;
+let unsubGastos = null;
+let unsubPagos = null;
+let unsubMembers = null;
+let notifGranted = localStorage.getItem('cc_notif') === '1';
+
+function genId() { return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+window.openModal = (id) => document.getElementById(id).classList.add('active');
+window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+window.showToast = showToast;
+
+// AVATAR COLOR
+const avPalette = [
+  {bg:'#9FE1CB',color:'#085041'},{bg:'#CECBF6',color:'#3C3489'},
+  {bg:'#F5C4B3',color:'#712B13'},{bg:'#B5D4F4',color:'#0C447C'},
+  {bg:'#FAC775',color:'#633806'},{bg:'#F4C0D1',color:'#72243E'}
+];
+function getAvColor(name) {
+  let h = 0; for (let c of name) h = (h * 31 + c.charCodeAt(0)) % avPalette.length;
+  return avPalette[Math.abs(h)];
+}
+function avatarEl(name, size=36) {
+  const p = getAvColor(name);
+  const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  return `<div class="person-av" style="width:${size}px;height:${size}px;background:${p.bg};color:${p.color}">${initials}</div>`;
+}
+
+// INIT
+async function init() {
+  // Check if joining a group
+  const hash = location.hash.slice(1);
+  if (hash.startsWith('join-')) {
+    const gid = hash.replace('join-','');
+    if (!myName || !myId) {
+      await loadJoinScreen(gid);
+      return;
+    } else {
+      await doJoin(gid, myName);
+      history.replaceState(null,'',location.pathname);
+      loadHome();
+      return;
+    }
+  }
+  if (!myName || !myId) { showScreen('screen-welcome'); return; }
+  loadHome();
+}
+
+async function loadJoinScreen(gid) {
+  showScreen('screen-join');
+  try {
+    const snap = await getDoc(doc(db,'groups',gid));
+    if (!snap.exists()) { showToast('El grupo no existe'); showScreen('screen-welcome'); return; }
+    const g = snap.data();
+    document.getElementById('join-group-name').textContent = g.emoji + ' ' + g.name;
+    document.getElementById('join-group-sub').textContent = `${g.memberCount || 1} miembro(s) ya en el grupo`;
+    document.getElementById('inp-joinname').value = myName || '';
+    window._joinGroupId = gid;
+  } catch(e) { showToast('Error al cargar el grupo'); }
+}
+
+window.joinGroup = async () => {
+  const name = document.getElementById('inp-joinname').value.trim();
+  if (!name) { showToast('Poné tu nombre'); return; }
+  if (!myId) { myId = genId(); localStorage.setItem('cc_id', myId); }
+  myName = name; localStorage.setItem('cc_name', myName);
+  await doJoin(window._joinGroupId, name);
+  history.replaceState(null,'',location.pathname);
+  loadHome();
+};
+
+async function doJoin(gid, name) {
+  try {
+    await setDoc(doc(db,'groups',gid,'members',myId), { name, joinedAt: serverTimestamp() });
+    const gSnap = await getDoc(doc(db,'groups',gid));
+    if (gSnap.exists()) {
+      const memberCount = (gSnap.data().memberCount || 1) + 1;
+      await updateDoc(doc(db,'groups',gid), { memberCount });
+    }
+    if (!myGroups.includes(gid)) { myGroups.push(gid); localStorage.setItem('cc_groups', JSON.stringify(myGroups)); }
+  } catch(e) { console.error(e); }
+}
+
+window.saveMyName = () => {
+  const name = document.getElementById('inp-myname').value.trim();
+  if (!name) { showToast('Poné tu nombre'); return; }
+  myName = name; myId = genId();
+  localStorage.setItem('cc_name', myName);
+  localStorage.setItem('cc_id', myId);
+  loadHome();
+};
+
+function loadHome() {
+  showScreen('screen-home');
+  document.getElementById('home-username').textContent = 'Hola, ' + myName.split(' ')[0];
+  if (!notifGranted && 'Notification' in window && Notification.permission !== 'granted') {
+    document.getElementById('notif-home-bar').style.display = 'flex';
+  }
+  renderGroupsList();
+}
+
+async function renderGroupsList() {
+  const el = document.getElementById('groups-list');
+  if (!myGroups.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-title">Sin grupos todavía</div><div class="empty-sub">Creá un grupo y compartí el link para dividir gastos con otros.</div></div>`;
+    return;
+  }
+  el.innerHTML = '<div style="color:var(--gray-400);font-size:13px;padding:8px 0">Cargando…</div>';
+  const cards = await Promise.all(myGroups.map(async gid => {
+    try {
+      const snap = await getDoc(doc(db,'groups',gid));
+      if (!snap.exists()) return null;
+      const g = snap.data();
+      const balance = await calcMyBalance(gid);
+      const balClass = balance > 0 ? 'pos' : balance < 0 ? 'neg' : 'zero';
+      const balText = balance > 0 ? `+$${fmt(balance)}` : balance < 0 ? `-$${fmt(Math.abs(balance))}` : '$0';
+      const balLabel = balance > 0 ? 'te deben' : balance < 0 ? 'debés' : 'sin deudas';
+      return `<div class="group-card" onclick="openGroup('${gid}')">
+        <div class="group-card-top">
+          <div><div class="group-card-name">${g.emoji} ${g.name}</div><div class="group-card-members">${g.memberCount||1} miembro(s)</div></div>
+          <div style="text-align:right"><div class="group-balance ${balClass}">${balText}</div><div class="group-balance-label">${balLabel}</div></div>
+        </div>
+      </div>`;
+    } catch { return null; }
+  }));
+  el.innerHTML = cards.filter(Boolean).join('') || '<div class="empty-state"><div class="empty-title">Sin grupos</div></div>';
+}
+
+async function calcMyBalance(gid) {
+  try {
+    const [gSnap, pSnap] = await Promise.all([
+      getDoc(doc(db,'groups',gid)),
+      getDocs_compat(db,'groups/'+gid+'/gastos'),
+    ]);
+    // simplified: just return 0 for home list (full calc happens in group view)
+    return 0;
+  } catch { return 0; }
+}
+
+// EMOJI
+window.selectEmoji = (btn) => {
+  document.querySelectorAll('#emoji-pick .emoji-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedGroupEmoji = btn.dataset.emoji;
+};
+window.selectGastoEmoji = (btn) => {
+  document.querySelectorAll('#gasto-emoji-pick .emoji-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedGastoEmoji = btn.dataset.emoji;
+};
+
+// CREATE GROUP
+window.createGroup = async () => {
+  const name = document.getElementById('ng-name').value.trim();
+  if (!name) { showToast('Poné un nombre para el grupo'); return; }
+  try {
+    const gid = genId();
+    await setDoc(doc(db,'groups',gid), { name, emoji: selectedGroupEmoji, createdBy: myId, createdByName: myName, memberCount: 1, createdAt: serverTimestamp() });
+    await setDoc(doc(db,'groups',gid,'members',myId), { name: myName, joinedAt: serverTimestamp() });
+    myGroups.push(gid);
+    localStorage.setItem('cc_groups', JSON.stringify(myGroups));
+    closeModal('modal-new-group');
+    document.getElementById('ng-name').value = '';
+    showToast('Grupo "' + name + '" creado ✓');
+    openGroup(gid);
+  } catch(e) { showToast('Error al crear el grupo'); console.error(e); }
+};
+
+// OPEN GROUP
+window.openGroup = async (gid) => {
+  currentGroupId = gid;
+  editingGastoId = null;
+  if (unsubGastos) unsubGastos();
+  if (unsubPagos) unsubPagos();
+  if (unsubMembers) unsubMembers();
+
+  try {
+    const snap = await getDoc(doc(db,'groups',gid));
+    if (!snap.exists()) { showToast('Grupo no encontrado'); return; }
+    currentGroupData = snap.data();
+    document.getElementById('gh-name').textContent = currentGroupData.emoji + ' ' + currentGroupData.name;
+  } catch(e) { showToast('Error al abrir grupo'); return; }
+
+  showScreen('screen-group');
+  showGTab('tab-balances', document.querySelector('.gtab'));
+
+  // Listen members
+  unsubMembers = onSnapshot(collection(db,'groups',gid,'members'), snap => {
+    currentGroupMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderBalances();
+    buildMemberPills();
+  });
+
+  // Listen gastos
+  unsubGastos = onSnapshot(collection(db,'groups',gid,'gastos'), snap => {
+    currentGastos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    renderGastos();
+    renderBalances();
+  });
+
+  // Listen pagos
+  unsubPagos = onSnapshot(collection(db,'groups',gid,'pagos'), snap => {
+    currentPagos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    renderPagos();
+    renderBalances();
+  });
+};
+
+window.goHome = () => {
+  if (unsubGastos) unsubGastos();
+  if (unsubPagos) unsubPagos();
+  if (unsubMembers) unsubMembers();
+  currentGroupId = null;
+  loadHome();
+};
+
+window.showGTab = (tabId, btn) => {
+  document.querySelectorAll('.gtab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.gtab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if (btn) btn.classList.add('active');
+};
+
+// CALC BALANCES
+function calcBalances() {
+  const bal = {};
+  currentGroupMembers.forEach(m => bal[m.id] = { name: m.name, amount: 0 });
+  currentGastos.forEach(g => {
+    if (!g.pagadoPorId || !g.entre || !g.monto) return;
+    const share = g.monto / g.entre.length;
+    g.entre.forEach(uid => {
+      if (!bal[uid]) bal[uid] = { name: uid, amount: 0 };
+      bal[uid].amount -= share;
+    });
+    if (!bal[g.pagadoPorId]) bal[g.pagadoPorId] = { name: g.pagadoPorNombre, amount: 0 };
+    bal[g.pagadoPorId].amount += g.monto;
+  });
+  currentPagos.forEach(p => {
+    if (!bal[p.deId]) bal[p.deId] = { name: p.deNombre, amount: 0 };
+    if (!bal[p.paraId]) bal[p.paraId] = { name: p.paraNombre, amount: 0 };
+    bal[p.deId].amount += p.monto;
+    bal[p.paraId].amount -= p.monto;
+  });
+  return bal;
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('es-UY'); }
+
+function renderBalances() {
+  const bal = calcBalances();
+  const myBal = bal[myId]?.amount || 0;
+  const heroEl = document.getElementById('gh-balance');
+  const subEl = document.getElementById('gh-balance-sub');
+  heroEl.textContent = (myBal >= 0 ? '+' : '') + '$' + fmt(myBal);
+  heroEl.style.color = myBal > 0 ? '#E1F5EE' : myBal < 0 ? '#FAECE7' : 'rgba(255,255,255,0.7)';
+  subEl.textContent = myBal > 0 ? 'te deben' : myBal < 0 ? 'debés' : 'estás al día';
+
+  const el = document.getElementById('balances-list');
+  if (!currentGroupMembers.length) { el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--gray-400);font-size:14px">Sin miembros aún</div>'; return; }
+  el.innerHTML = '<div class="card-header">Balance por persona</div>' +
+    Object.entries(bal).map(([uid, b]) => {
+      const isMe = uid === myId;
+      const balClass = b.amount > 0.5 ? 'pos' : b.amount < -0.5 ? 'neg' : 'zero';
+      const balLabel = b.amount > 0.5 ? `+$${fmt(b.amount)}` : b.amount < -0.5 ? `-$${fmt(Math.abs(b.amount))}` : 'al día';
+      return `<div class="person-row">
+        <div class="person-left">
+          ${avatarEl(b.name)}
+          <div><div class="person-name">${b.name}${isMe ? ' (vos)' : ''}</div><div class="person-role">${b.amount > 0.5 ? 'le deben' : b.amount < -0.5 ? 'debe' : 'sin deudas'}</div></div>
+        </div>
+        <div class="person-balance ${balClass}">${balLabel}</div>
+      </div>`;
+    }).join('');
+}
+
+function renderGastos() {
+  const el = document.getElementById('gastos-list');
+  if (!currentGastos.length) {
+    el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--gray-400);font-size:14px">Sin gastos todavía.<br>Tocá + para agregar uno.</div>';
+    return;
+  }
+  el.innerHTML = '<div class="card-header">Todos los gastos</div>' +
+    currentGastos.map(g => {
+      const myShare = g.entre?.includes(myId) ? g.monto / g.entre.length : 0;
+      const iPaid = g.pagadoPorId === myId;
+      const shareText = iPaid ? 'pagaste vos' : myShare > 0 ? `debés $${fmt(myShare)}` : 'no participás';
+      const shareClass = iPaid ? 'lent' : myShare > 0 ? 'owe' : '';
+      return `<div class="exp-row" onclick="viewGasto('${g.id}')">
+        <div class="exp-emoji">${g.emoji||'💸'}</div>
+        <div class="exp-info">
+          <div class="exp-name">${g.desc}</div>
+          <div class="exp-meta">Pagó ${g.pagadoPorNombre} · ${g.entre?.length||1} personas · ${fmtDate(g.createdAt)}</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-total">$${fmt(g.monto)}</div>
+          <div class="exp-share ${shareClass}">${shareText}</div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function renderPagos() {
+  const el = document.getElementById('pagos-list');
+  if (!currentPagos.length) {
+    el.innerHTML = '<div style="padding:24px;text-align:center;color:var(--gray-400);font-size:14px">Sin pagos registrados.</div>';
+    return;
+  }
+  el.innerHTML = '<div class="card-header">Pagos registrados</div>' +
+    currentPagos.map(p => {
+      const isMe = p.deId === myId || p.paraId === myId;
+      return `<div class="person-row">
+        <div class="person-left">
+          ${avatarEl(p.deNombre)}
+          <div>
+            <div class="person-name">${p.deNombre} → ${p.paraNombre}</div>
+            <div class="person-role">${p.nota || fmtDate(p.createdAt)}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="person-balance pos">$${fmt(p.monto)}</div>
+          ${isMe ? `<button style="font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--gray-200);background:transparent;color:var(--gray-600);cursor:pointer" onclick="editPago('${p.id}')">editar</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function fmtDate(ts) {
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts.seconds * 1000);
+  return d.toLocaleDateString('es-UY', { day: 'numeric', month: 'short' });
+}
+
+// MEMBER PILLS
+function buildMemberPills() {
+  ['g-pago-quien','g-dividir-entre','p-de','p-para'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isMulti = id === 'g-dividir-entre';
+    const isSingle = !isMulti;
+    el.innerHTML = currentGroupMembers.map((m,i) => {
+      const isMe = m.id === myId;
+      const sel = (id === 'g-pago-quien' && isMe) || (id === 'g-dividir-entre') || (id === 'p-de' && isMe) ? 'selected' : '';
+      return `<button class="pill ${sel}" data-uid="${m.id}" data-name="${m.name}" onclick="${isMulti ? 'togglePill' : 'selectPill'}(this,'${id}')">${m.name}${isMe?' (vos)':''}</button>`;
+    }).join('');
+  });
+}
+
+window.selectPill = (btn, groupId) => {
+  document.querySelectorAll(`#${groupId} .pill`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+};
+window.togglePill = (btn) => btn.classList.toggle('selected');
+
+// SAVE GASTO
+window.openAddMenu = () => {
+  buildMemberPills();
+  document.getElementById('gasto-modal-title').textContent = 'Nuevo gasto';
+  editingGastoId = null;
+  document.getElementById('g-desc').value = '';
+  document.getElementById('g-monto').value = '';
+  openModal('modal-add-menu');
+};
+
+window.saveGasto = async () => {
+  const desc = document.getElementById('g-desc').value.trim();
+  const monto = parseFloat(document.getElementById('g-monto').value);
+  if (!desc) { showToast('Poné una descripción'); return; }
+  if (!monto || monto <= 0) { showToast('Poné un monto válido'); return; }
+  const quienBtn = document.querySelector('#g-pago-quien .pill.selected');
+  const entreSelects = [...document.querySelectorAll('#g-dividir-entre .pill.selected')];
+  if (!quienBtn) { showToast('Elegí quién pagó'); return; }
+  if (!entreSelects.length) { showToast('Elegí entre quiénes dividir'); return; }
+  const data = {
+    desc, monto, emoji: selectedGastoEmoji,
+    pagadoPorId: quienBtn.dataset.uid,
+    pagadoPorNombre: quienBtn.dataset.name,
+    entre: entreSelects.map(b => b.dataset.uid),
+    entreNombres: entreSelects.map(b => b.dataset.name),
+    createdAt: serverTimestamp(),
+    createdById: myId
+  };
+  try {
+    if (editingGastoId) {
+      await updateDoc(doc(db,'groups',currentGroupId,'gastos',editingGastoId), data);
+      showToast('Gasto actualizado ✓');
+    } else {
+      await addDoc(collection(db,'groups',currentGroupId,'gastos'), data);
+      showToast('Gasto guardado ✓');
+    }
+    closeModal('modal-add-gasto');
+    editingGastoId = null;
+    showGTab('tab-gastos', document.querySelectorAll('.gtab')[1]);
+  } catch(e) { showToast('Error al guardar'); console.error(e); }
+};
+
+window.cancelGasto = () => {
+  closeModal('modal-add-gasto');
+  editingGastoId = null;
+};
+
+// VIEW / EDIT / DELETE GASTO
+window.viewGasto = (id) => {
+  const g = currentGastos.find(x => x.id === id);
+  if (!g) return;
+  viewingGastoId = id;
+  document.getElementById('gd-title').textContent = g.emoji + ' ' + g.desc;
+  document.getElementById('gd-rows').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Monto total</span><span class="detail-val">$${fmt(g.monto)}</span></div>
+    <div class="detail-row"><span class="detail-label">Pagó</span><span class="detail-val">${g.pagadoPorNombre}</span></div>
+    <div class="detail-row"><span class="detail-label">Fecha</span><span class="detail-val">${fmtDate(g.createdAt)}</span></div>
+    <div class="detail-row"><span class="detail-label">Por persona</span><span class="detail-val">$${fmt(g.monto/g.entre.length)}</span></div>
+  `;
+  document.getElementById('gd-split').innerHTML = g.entreNombres.map((n,i) => `
+    <div class="split-item"><span>${n}</span><span style="color:var(--gray-600)">$${fmt(g.monto/g.entre.length)}</span></div>
+  `).join('');
+  openModal('modal-gasto-detail');
+};
+
+window.editGasto = () => {
+  const g = currentGastos.find(x => x.id === viewingGastoId);
+  if (!g) return;
+  closeModal('modal-gasto-detail');
+  buildMemberPills();
+  editingGastoId = viewingGastoId;
+  document.getElementById('gasto-modal-title').textContent = 'Editar gasto';
+  document.getElementById('g-desc').value = g.desc;
+  document.getElementById('g-monto').value = g.monto;
+  // set emoji
+  document.querySelectorAll('#gasto-emoji-pick .emoji-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.emoji === g.emoji);
+  });
+  selectedGastoEmoji = g.emoji || '🍕';
+  // set quien pago
+  setTimeout(() => {
+    document.querySelectorAll('#g-pago-quien .pill').forEach(b => b.classList.toggle('selected', b.dataset.uid === g.pagadoPorId));
+    document.querySelectorAll('#g-dividir-entre .pill').forEach(b => b.classList.toggle('selected', g.entre.includes(b.dataset.uid)));
+  }, 50);
+  openModal('modal-add-gasto');
+};
+
+window.deleteGasto = async () => {
+  if (!confirm('¿Eliminar este gasto?')) return;
+  try {
+    await deleteDoc(doc(db,'groups',currentGroupId,'gastos',viewingGastoId));
+    closeModal('modal-gasto-detail');
+    showToast('Gasto eliminado');
+  } catch(e) { showToast('Error al eliminar'); }
+};
+
+// SAVE PAGO
+window.savePago = async () => {
+  const monto = parseFloat(document.getElementById('p-monto').value);
+  const nota = document.getElementById('p-nota').value.trim();
+  const deBtn = document.querySelector('#p-de .pill.selected');
+  const paraBtn = document.querySelector('#p-para .pill.selected');
+  if (!deBtn || !paraBtn) { showToast('Elegí de quién y a quién'); return; }
+  if (deBtn.dataset.uid === paraBtn.dataset.uid) { showToast('No podés pagarte a vos mismo'); return; }
+  if (!monto || monto <= 0) { showToast('Poné un monto válido'); return; }
+  try {
+    await addDoc(collection(db,'groups',currentGroupId,'pagos'), {
+      deId: deBtn.dataset.uid, deNombre: deBtn.dataset.name,
+      paraId: paraBtn.dataset.uid, paraNombre: paraBtn.dataset.name,
+      monto, nota, createdAt: serverTimestamp(), createdById: myId
+    });
+    closeModal('modal-add-pago');
+    document.getElementById('p-monto').value = '';
+    document.getElementById('p-nota').value = '';
+    showToast('Pago registrado ✓');
+    showGTab('tab-pagos', document.querySelectorAll('.gtab')[2]);
+  } catch(e) { showToast('Error al registrar pago'); console.error(e); }
+};
+
+window.editPago = async (id) => {
+  const p = currentPagos.find(x => x.id === id);
+  if (!p) return;
+  const nuevoMonto = prompt(`Editar monto del pago de ${p.deNombre} a ${p.paraNombre}:`, p.monto);
+  if (nuevoMonto === null) return;
+  const m = parseFloat(nuevoMonto);
+  if (!m || m <= 0) { showToast('Monto inválido'); return; }
+  try {
+    await updateDoc(doc(db,'groups',currentGroupId,'pagos',id), { monto: m });
+    showToast('Pago actualizado ✓');
+  } catch(e) { showToast('Error al editar'); }
+};
+
+// SHARE
+window.openShareModal = () => {
+  const link = location.origin + location.pathname + '#join-' + currentGroupId;
+  document.getElementById('share-link-text').textContent = link;
+  document.getElementById('share-members').innerHTML = currentGroupMembers.map(m =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray-100)">${avatarEl(m.name,28)}<span style="font-size:13px">${m.name}${m.id===myId?' (vos)':''}</span></div>`
+  ).join('');
+  openModal('modal-share');
+};
+
+window.copyLink = () => {
+  const link = location.origin + location.pathname + '#join-' + currentGroupId;
+  navigator.clipboard.writeText(link).then(() => showToast('Link copiado ✓'));
+};
+
+window.shareWA = () => {
+  const link = location.origin + location.pathname + '#join-' + currentGroupId;
+  const msg = `Te invito a unirte al grupo "${currentGroupData?.name}" en Cuentas Claras: ${link}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg));
+};
+
+window.leaveGroup = async () => {
+  if (!confirm('¿Salir del grupo? Tus gastos quedarán guardados.')) return;
+  myGroups = myGroups.filter(g => g !== currentGroupId);
+  localStorage.setItem('cc_groups', JSON.stringify(myGroups));
+  closeModal('modal-share');
+  goHome();
+  showToast('Saliste del grupo');
+};
+
+// NOTIFICATIONS
+window.requestNotifications = async () => {
+  if (!('Notification' in window)) { showToast('Tu navegador no soporta notificaciones'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    notifGranted = true;
+    localStorage.setItem('cc_notif', '1');
+    document.getElementById('notif-home-bar').style.display = 'none';
+    showToast('Recordatorios diarios activados ✓');
+    scheduleReminder();
+    new Notification('Cuentas Claras', { body: '¡Listo! Te vamos a recordar tus deudas pendientes cada día.' });
+  } else {
+    showToast('Permiso denegado');
+  }
+};
+
+function scheduleReminder() {
+  if (!notifGranted) return;
+  const now = new Date();
+  const next = new Date();
+  next.setHours(9, 0, 0, 0);
+  if (next <= now) next.setDate(next.getDate() + 1);
+  const ms = next - now;
+  setTimeout(() => {
+    fireReminder();
+    setInterval(fireReminder, 24 * 60 * 60 * 1000);
+  }, ms);
+}
+
+async function fireReminder() {
+  if (Notification.permission !== 'granted') return;
+  new Notification('Cuentas Claras', { body: '¿Ya pagaste tus deudas? Revisá tus grupos 💸' });
+}
+
+if (notifGranted) scheduleReminder();
+
+// START
+init();
+</script>
+</body>
+</html>
